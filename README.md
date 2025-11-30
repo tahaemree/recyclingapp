@@ -44,6 +44,7 @@ npx expo start --web
 
 *   **SDK Location Not Found**: Ensure `ANDROID_HOME` is set correctly.
 *   **adb not found**: Ensure `platform-tools` is in your PATH.
+*   **INSTALL_FAILED_USER_RESTRICTED**: On Xiaomi/Redmi devices, enable **"Install via USB"** in Developer Options. You must have a SIM card inserted and be signed into your Mi Account.
 
 #### Automatic Environment Fix (Windows)
 

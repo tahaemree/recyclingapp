@@ -108,4 +108,58 @@ if (Test-Path $adbPath) {
     exit 1
 }
 
+# 7. Check Java (JDK)
+Write-Status "`n--- Java Environment Check ---" "Cyan"
+$env:JAVA_HOME = [System.Environment]::GetEnvironmentVariable('JAVA_HOME', 'User')
+if (-not $env:JAVA_HOME) {
+    $env:JAVA_HOME = [System.Environment]::GetEnvironmentVariable('JAVA_HOME', 'Machine')
+}
+
+if ($env:JAVA_HOME -and (Test-Path $env:JAVA_HOME)) {
+    Write-Status "JAVA_HOME: $env:JAVA_HOME" "Green"
+} else {
+    Write-Status "JAVA_HOME not set or invalid." "Yellow"
+    
+    # Search for Java in common locations
+    $commonJavaPaths = @(
+        "C:\Program Files\Android\Android Studio\jbr",
+        "C:\Program Files\Android\Android Studio\jre",
+        "C:\Program Files\Java\jdk-17*",
+        "C:\Program Files\Java\jdk-11*"
+    )
+    
+    $javaPath = $null
+    foreach ($path in $commonJavaPaths) {
+        if (Test-Path $path) {
+            # Check if it looks like a JDK (has bin/java.exe)
+            if (Test-Path (Join-Path $path "bin\java.exe")) {
+                $javaPath = $path
+                Write-Status "Found Java at: $javaPath" "Green"
+                break
+            }
+        }
+    }
+    
+    if ($javaPath) {
+        Write-Status "Setting JAVA_HOME to $javaPath..." "Yellow"
+        [System.Environment]::SetEnvironmentVariable('JAVA_HOME', $javaPath, 'User')
+        $env:JAVA_HOME = $javaPath
+        Write-Status "JAVA_HOME set. Restart terminal to apply." "Green"
+        
+        # Add to PATH if needed
+        $binPath = Join-Path $javaPath "bin"
+        if ("$env:PATH" -notlike "*$binPath*") {
+            Write-Status "Adding Java bin to PATH..." "Yellow"
+            $currentPath = [System.Environment]::GetEnvironmentVariable('PATH', 'User')
+            $newPath = "$currentPath;$binPath"
+            [System.Environment]::SetEnvironmentVariable('PATH', $newPath, 'User')
+            Write-Status "PATH updated. PLEASE RESTART YOUR TERMINAL." "Magenta"
+        }
+    } else {
+        Write-Status "CRITICAL: Java JDK not found." "Red"
+        Write-Status "Please install JDK 17 or use the one embedded in Android Studio." "Red"
+        exit 1
+    }
+}
+
 Write-Status "Check complete." "Green"
