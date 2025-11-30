@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "recycling-app",
+    "slug": "recycling-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "recycling-app",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "buildToolsVersion": "35.0.0"
+          },
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.anonymous.recyclingapp"
+    }
+  }
+}
