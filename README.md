@@ -44,3 +44,27 @@ npx expo start --web
 
 *   **SDK Location Not Found**: Ensure `ANDROID_HOME` is set correctly.
 *   **adb not found**: Ensure `platform-tools` is in your PATH.
+
+#### Automatic Environment Fix (Windows)
+
+Run the following command to check and automatically fix Android environment variables:
+
+```bash
+npm run check-android-env
+```
+
+#### Manual Environment Setup (Windows PowerShell)
+
+If the automatic script fails, run these commands manually in PowerShell (replace `<username>` with your actual username):
+
+```powershell
+# Set ANDROID_HOME (Adjust path if your SDK is elsewhere)
+[System.Environment]::SetEnvironmentVariable('ANDROID_HOME', "C:\Users\<username>\AppData\Local\Android\Sdk", 'User')
+
+# Add platform-tools to PATH
+$currentPath = [System.Environment]::GetEnvironmentVariable('PATH', 'User')
+$newPath = "$currentPath;C:\Users\<username>\AppData\Local\Android\Sdk\platform-tools"
+[System.Environment]::SetEnvironmentVariable('PATH', $newPath, 'User')
+```
+
+**Important:** You must close and reopen your terminal (or VS Code) after running these commands.
