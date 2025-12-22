@@ -1,9 +1,12 @@
 /**
  * On-Device Object Detection Service
- * PyTorch Mobile implementation for offline YOLO inference
+ * Mock implementation for testing without PyTorch Core
  * 
  * Bu servis telefonda YOLO modelini çalıştırır
- * Backend veya internet bağlantısı gerektirmez
+ * Şu anda mock data kullanıyor - gerçek implementation için:
+ * - TensorFlow Lite kullanın (react-native-fast-tflite)
+ * - ONNX Runtime kullanın (onnxruntime-react-native)
+ * - Veya custom native module yazın
  */
 
 import { Asset } from 'expo-asset';

@@ -125,7 +125,7 @@ recyclingapp/
 - 📊 **Metrics** - Precision, Recall, F1 Score
 - 🗄️ **History** - Recent scan tracking
 - 🌐 **Multi-language** - Turkish UI
-- 📱 **On-Device AI** - Works offline without backend (optional)
+- � **Backend API** - FastAPI with YOLO model
 
 ---
 

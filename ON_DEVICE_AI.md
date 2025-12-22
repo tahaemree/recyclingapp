@@ -1,25 +1,111 @@
-# 📱 Recycling App - On-Device AI
+# 📱 Recycling App - On-Device AI (Planned)
 
-Geri dönüştürülebilir atıkları tanıyan, **telefonda çalışan** yapay zeka destekli mobil uygulama.
+Geri dönüştürülebilir atıkları tanıyan mobil uygulama.
 
-## 🎯 Özellikler
+## 🎯 Mevcut Durum
 
-### ✨ Tam Bağımsız Çalışma
-- ✅ **Backend'e ihtiyaç yok** - Model telefonda çalışır
-- ✅ **Offline çalışır** - Internet bağlantısı gerektirmez
-- ✅ **Hızlı** - Network gecikme yok, saniyeler içinde sonuç
-- ✅ **Gizlilik** - Fotoğraflar telefondan çıkmaz
+### ✨ Backend-Based AI (Aktif)
+- ✅ FastAPI backend ile çalışıyor
+- ✅ YOLOv8 object detection
+- ✅ 6 farklı atık türü: Battery, Glass, Metal, Organic, Paper/Cardboard, Plastic
+- ✅ Internet bağlantısı gerekiyor
 
-### 🤖 On-Device YOLO AI
-- YOLO (You Only Look Once) object detection
-- PyTorch Mobile ile optimize edilmiş
-- 6 farklı atık türü tespit eder:
-  - 🔋 Pil (Battery)
-  - 🍾 Cam (Glass)
-  - 🥫 Metal
-  - 🍃 Organik (Organic)
-  - 📄 Kağıt/Karton (Paper/Cardboard)
-  - ♻️ Plastik (Plastic)
+### 🚧 On-Device AI (Planlı)
+
+**Neden şu an aktif değil?**
+- `react-native-pytorch-core` Expo SDK 54 ile uyumlu değil
+- Native build sorunları var
+- Daha stabil alternatifler araştırılıyor
+
+**Alternatif Çözümler:**
+
+1. **TensorFlow Lite** (Önerilen)
+   - Kütüphane: `react-native-fast-tflite`
+   - Daha stabil ve popüler
+   - Model: YOLO'yu .tflite formatına çevir
+
+2. **ONNX Runtime**
+   - Kütüphane: `onnxruntime-react-native`
+   - Cross-platform
+   - Model: YOLO'yu .onnx formatına çevir
+
+3. **Custom Native Module**
+   - Direct PyTorch Mobile integration
+   - En fazla kontrol
+   - Daha fazla geliştirme gerektirir
+
+## 📊 Şu Anki Mimari
+
+```
+[React Native App]
+       ↓
+   HTTP Request (fotoğraf)
+       ↓
+[FastAPI Backend]
+       ↓
+  [YOLO Model]
+       ↓
+   Detection Results
+```
+
+## 🔮 Hedef Mimari (On-Device)
+
+```
+[React Native App]
+       ↓
+  [TFLite/ONNX]
+       ↓
+[Mobil YOLO Model]
+       ↓
+   Detection Results
+```
+
+---
+
+## 🚀 On-Device AI İçin Sonraki Adımlar
+
+### 1. TensorFlow Lite Yolu (Önerilen)
+
+**a) Modeli Dönüştür:**
+```bash
+# YOLOv8'i TFLite'a çevir
+pip install ultralytics
+yolo export model=best.pt format=tflite imgsz=640
+```
+
+**b) Kütüphaneyi Kur:**
+```bash
+npm install react-native-fast-tflite
+npx expo prebuild
+```
+
+**c) Implementasyon:**
+```typescript
+import { TensorflowModel } from 'react-native-fast-tflite';
+
+const model = await TensorflowModel.loadFromAsset('yolo_model.tflite');
+const results = await model.run(imageData);
+```
+
+### 2. Mock Implementation (Şu An)
+
+Uygulama şu an mock data kullanıyor:
+- Model dosyası assets'te var
+- Gerçek inference yok
+- Random detection results
+- Test ve UI geliştirme için yeterli
+
+---
+
+## 📚 Referanslar
+
+- [TFLite Guide](https://www.tensorflow.org/lite/guide)
+- [Ultralytics Export](https://docs.ultralytics.com/modes/export/)
+- [YOLO to TFLite](https://github.com/ultralytics/ultralytics/issues/251)
+
+---
+
+**Not:** Backend servisi hala kullanılabilir ve çalışıyor. On-device AI opsiyonel bir geliştirme.
 
 ### 📊 Model Performansı
 - **Precision**: ~85%
