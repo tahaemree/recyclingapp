@@ -33,7 +33,7 @@ export interface ModelMetrics {
 }
 
 // Class mappings
-const CLASS_NAMES: {[key: number]: string} = {
+const CLASS_NAMES: { [key: number]: string } = {
     0: 'Battery',
     1: 'Glass',
     2: 'Metal',
@@ -42,8 +42,8 @@ const CLASS_NAMES: {[key: number]: string} = {
     5: 'Plastic'
 };
 
-const CLASS_INFO: {[key: string]: any} = {
-    'Battery': { 
+const CLASS_INFO: { [key: string]: any } = {
+    'Battery': {
         name: 'Pil',
         bin: 'Tehlikeli Atik',
         color: '#F44336',
@@ -96,7 +96,7 @@ export class ObjectDetectionService {
     private modelLoaded: boolean = false;
     private lastMetrics: ModelMetrics | null = null;
 
-    private constructor() {}
+    private constructor() { }
 
     static getInstance(): ObjectDetectionService {
         if (!ObjectDetectionService.instance) {
@@ -158,7 +158,7 @@ export class ObjectDetectionService {
             // MOCK IMPLEMENTATION
             // Gerçek implementation için react-native-pytorch-core API kullanılmalı
             // Bu sadece interface'i göstermek için
-            
+
             // Simüle edilmiş detection sonuçları
             const mockDetections: DetectionResult[] = this.generateMockDetections();
 
@@ -188,10 +188,10 @@ export class ObjectDetectionService {
      */
     private generateMockDetections(): DetectionResult[] {
         const detections: DetectionResult[] = [];
-        
+
         // Random 1-3 detections
         const numDetections = Math.floor(Math.random() * 3) + 1;
-        
+
         for (let i = 0; i < numDetections; i++) {
             const classId = Math.floor(Math.random() * 6);
             const className = CLASS_NAMES[classId];

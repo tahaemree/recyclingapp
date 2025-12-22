@@ -7,7 +7,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "check-android-env": "powershell -ExecutionPolicy Bypass -File ./scripts/check-android-env.ps1"
+    "check-android-env": "powershell -ExecutionPolicy Bypass -File ./scripts/check-android-env.ps1",
+    "update-model": "python backend/update_model.py",
+    "convert-model": "python backend/convert_to_mobile.py"
   },
   "dependencies": {
     "clsx": "^2.1.1",

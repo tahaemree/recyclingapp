@@ -125,6 +125,33 @@ recyclingapp/
 - 📊 **Metrics** - Precision, Recall, F1 Score
 - 🗄️ **History** - Recent scan tracking
 - 🌐 **Multi-language** - Turkish UI
+- 📱 **On-Device AI** - Works offline without backend (optional)
+
+---
+
+## 🔄 Updating YOLO Model
+
+Want to use a different YOLO model? Super easy!
+
+### Quick Update (Automated)
+
+```bash
+npm run update-model path/to/your_new_model.pt
+```
+
+This will:
+- ✅ Backup old model
+- ✅ Convert to mobile format
+- ✅ Update class mappings
+- ✅ Give you a template for class info
+
+### Detailed Guide
+
+See [MODEL_UPDATE_GUIDE.md](MODEL_UPDATE_GUIDE.md) for:
+- Step-by-step instructions
+- Manual method
+- Troubleshooting
+- Best practices
 
 ---
 
