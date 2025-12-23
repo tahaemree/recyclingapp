@@ -4,8 +4,9 @@ import { useStore, Detection } from '../src/store/useStore';
 import { useEffect, useState } from 'react';
 import { X, RefreshCw, Info, CheckCircle } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-// Mobil detection servisini kullan - Backend'e gerek yok!
-import { detectionService } from '../src/services/objectDetectionMobile';
+
+// Gerçek backend servisini kullan - best.pt modeli ile detection
+import { objectDetectionService } from '../src/services/objectDetection';
 
 export default function ResultScreen() {
     const router = useRouter();
@@ -13,44 +14,48 @@ export default function ResultScreen() {
     const [analyzing, setAnalyzing] = useState(true);
     const [detections, setDetections] = useState<Detection[]>([]);
     const [metrics, setMetrics] = useState({ precision: 0, recall: 0, f1Score: 0, inferenceTime: 0 });
-    const [imageLayout, setImageLayout] = useState({ width: 0, height: 0 });
+    const [containerLayout, setContainerLayout] = useState({ width: 0, height: 0 });
+    const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
+    const [displayLayout, setDisplayLayout] = useState({ width: 0, height: 0, offsetX: 0, offsetY: 0 });
 
     useEffect(() => {
         if (imageUri) {
+            // Görüntü boyutlarını al
+            Image.getSize(imageUri, (width, height) => {
+                setImageDimensions({ width, height });
+            });
+
             // Gerçek model ile detection yap
             const runDetection = async () => {
                 try {
                     setAnalyzing(true);
+                    console.log('🔍 Backend API ile gerçek model detection başlatılıyor...');
 
-                    // Mobil cihazda yerel olarak detection yap - Internet gerekmez!
-                    const modelDetections = await detectionService.detectObjects(imageUri);
-                    const modelMetrics = detectionService.getLastMetrics() || {
-                        precision: 0.85,
-                        recall: 0.80,
-                        f1Score: 0.82,
-                        inferenceTime: 0
-                    };
+                    // Backend API üzerinden gerçek model ile detection
+                    const result = await objectDetectionService.detectObjects(imageUri);
+
+                    console.log('✅ Detection tamamlandı:', result.detections.length, 'nesne bulundu');
 
                     // Detections'ı state'e kaydet
-                    setDetections(modelDetections);
-                    setMetrics(modelMetrics);
+                    setDetections(result.detections);
+                    setMetrics(result.metrics);
                     setAnalyzing(false);
 
                     // Sonuçları store'a kaydet
                     const scanResult = {
                         uri: imageUri,
-                        detections: modelDetections,
+                        detections: result.detections,
                         date: new Date().toLocaleDateString('tr-TR'),
-                        metrics: modelMetrics
+                        metrics: result.metrics
                     };
 
                     setLastScan(scanResult);
                     addRecentScan(scanResult);
                 } catch (error) {
-                    console.error('Detection error:', error);
+                    console.error('❌ Detection error:', error);
                     setAnalyzing(false);
                     // Hata durumunda kullanıcıya bilgi ver
-                    alert('Görüntü analizi sırasında bir hata oluştu. Lütfen tekrar deneyin.');
+                    alert('Görüntü analizi sırasında bir hata oluştu.\n\nBackend çalışıyor mu kontrol edin:\nhttp://172.23.122.73:8000/health\n\nHata: ' + (error instanceof Error ? error.message : 'Bilinmeyen hata'));
                 }
             };
 
@@ -69,13 +74,48 @@ export default function ResultScreen() {
         );
     }
 
+    // resizeMode="contain" için gerçek görüntü boyutlarını ve offset'i hesapla
+    useEffect(() => {
+        if (containerLayout.width > 0 && containerLayout.height > 0 && imageDimensions.width > 0 && imageDimensions.height > 0) {
+            const containerAspectRatio = containerLayout.width / containerLayout.height;
+            const imageAspectRatio = imageDimensions.width / imageDimensions.height;
+
+            let scaledWidth, scaledHeight, offsetX, offsetY;
+
+            if (imageAspectRatio > containerAspectRatio) {
+                // Görüntü yatay olarak sığdırılır (genişlik sınırlayıcı)
+                scaledWidth = containerLayout.width;
+                scaledHeight = containerLayout.width / imageAspectRatio;
+                offsetX = 0;
+                offsetY = (containerLayout.height - scaledHeight) / 2;
+            } else {
+                // Görüntü dikey olarak sığdırılır (yükseklik sınırlayıcı)
+                scaledHeight = containerLayout.height;
+                scaledWidth = containerLayout.height * imageAspectRatio;
+                offsetX = (containerLayout.width - scaledWidth) / 2;
+                offsetY = 0;
+            }
+
+            console.log('📐 Display Layout:', {
+                container: containerLayout,
+                image: imageDimensions,
+                scaled: { width: scaledWidth, height: scaledHeight },
+                offset: { x: offsetX, y: offsetY },
+                containerAR: containerAspectRatio.toFixed(2),
+                imageAR: imageAspectRatio.toFixed(2)
+            });
+
+            setDisplayLayout({ width: scaledWidth, height: scaledHeight, offsetX, offsetY });
+        }
+    }, [containerLayout, imageDimensions]);
+
     return (
         <View className="flex-1 bg-[#F1F8E9]">
             <View
                 className="w-full h-1/2 bg-black relative"
                 onLayout={(event) => {
                     const { width, height } = event.nativeEvent.layout;
-                    setImageLayout({ width, height });
+                    setContainerLayout({ width, height });
                 }}
             >
                 <Image
@@ -85,15 +125,15 @@ export default function ResultScreen() {
                 />
 
                 {/* Bounding Boxes Overlay */}
-                {!analyzing && detections.map((det) => (
+                {!analyzing && displayLayout.width > 0 && detections.map((det) => (
                     <View
                         key={det.id}
                         className="absolute border-2 rounded bg-white/10"
                         style={{
-                            left: det.boundingBox.x * imageLayout.width,
-                            top: det.boundingBox.y * imageLayout.height,
-                            width: det.boundingBox.width * imageLayout.width,
-                            height: det.boundingBox.height * imageLayout.height,
+                            left: displayLayout.offsetX + (det.boundingBox.x * displayLayout.width),
+                            top: displayLayout.offsetY + (det.boundingBox.y * displayLayout.height),
+                            width: det.boundingBox.width * displayLayout.width,
+                            height: det.boundingBox.height * displayLayout.height,
                             borderColor: det.color,
                         }}
                     >
@@ -141,7 +181,7 @@ export default function ResultScreen() {
                                                 </Text>
                                             </View>
                                             <View style={{ backgroundColor: det.color }} className="px-2 py-1 rounded">
-                                                <Text className="text-xs font-bold text-black">{det.bin} Kutusu</Text>
+                                                <Text className="text-xs font-bold text-black">{det.bin}</Text>
                                             </View>
                                         </View>
                                     </View>

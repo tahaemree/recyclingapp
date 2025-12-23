@@ -33,63 +33,22 @@ LogBox.ignoreLogs([
     'Method readAsStringAsync',
     'expo-file-system',
     'Ignoring DevTools app debug target',
-    'Route "./result.tsx" is missing the required default export',
     'The <CameraView> component does not support children',
     'Text strings must be rendered within a <Text> component',
     '[Layout children]: Too many screens defined',
     '[Worklets] Mismatch between JavaScript part and native part',
-    'WorkletsError'
+    'WorkletsError',
+    'ONNX Runtime',
+    'Cannot read property',
+    'install'
 ]);
 
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View, Text, ActivityIndicator } from 'react-native';
-import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import "../src/global.css";
-import { detectionService } from '../src/services/objectDetectionMobile';
 
-export default function Layout() {
-    const [modelLoading, setModelLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
-
-    useEffect(() => {
-        // Modeli yükle
-        const loadModel = async () => {
-            try {
-                console.log('🚀 Uygulama başlatılıyor, model yükleniyor...');
-                await detectionService.loadModel();
-                console.log('✅ Model hazır!');
-                setModelLoading(false);
-            } catch (error) {
-                console.error('❌ Model yükleme hatası:', error);
-                setLoadError(error instanceof Error ? error.message : 'Model yüklenemedi');
-                setModelLoading(false);
-            }
-        };
-
-        loadModel();
-    }, []);
-
-    // Model yüklenirken loading screen göster
-    if (modelLoading) {
-        return (
-            <View className="flex-1 bg-[#F1F8E9] items-center justify-center">
-                <ActivityIndicator size="large" color="#4CAF50" />
-                <Text className="mt-4 text-lg text-gray-700">Model yükleniyor...</Text>
-                <Text className="mt-2 text-sm text-gray-500">İlk açılışta biraz zaman alabilir</Text>
-            </View>
-        );
-    }
-
-    // Hata varsa göster
-    if (loadError) {
-        return (
-            <View className="flex-1 bg-[#F1F8E9] items-center justify-center px-6">
-                <Text className="text-xl font-bold text-red-600 mb-4">❌ Hata</Text>
-                <Text className="text-center text-gray-700">{loadError}</Text>
-            </View>
-        );
-    }
+function RootLayout() {
 
     return (
         <View className="flex-1 bg-[#F1F8E9]">
@@ -97,8 +56,16 @@ export default function Layout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F1F8E9' } }}>
                 <Stack.Screen name="index" />
                 <Stack.Screen name="camera" />
-                <Stack.Screen name="result" options={{ presentation: 'modal' }} />
+                <Stack.Screen
+                    name="result"
+                    options={{
+                        presentation: 'modal',
+                        animation: 'slide_from_bottom'
+                    }}
+                />
             </Stack>
         </View>
     );
 }
+
+export default RootLayout;

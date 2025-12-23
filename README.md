@@ -1,208 +1,222 @@
-# 🌱 VisiON - Recycling App
+# 🌱 VisiON - Geri Dönüşüm Akıllı Asistan
 
-AI-powered recycling assistant with YOLOv8 object detection.
+YOLOv8 yapay zeka modeli ile geri dönüştürülebilir atıkları tanıyan mobil uygulama.
 
-## 🚀 Quick Start
+## 📱 Özellikler
 
-### 1. Install Dependencies
+- **Yapay Zeka ile Nesne Tespiti**: YOLOv8 modeli ile 6 farklı atık kategorisi
+- **Gerçek Zamanlı Analiz**: Kamera ile anında tespit
+- **Detaylı Bilgilendirme**: Her atık için geri dönüşüm bilgisi
+- **Performans Metrikleri**: Precision, Recall, F1 Score
+- **React Native**: Android platformu desteği
+- **FastAPI Backend**: Python ile güçlü API
+
+## 🗂️ Atık Kategorileri
+
+| Kategori | Kutu | Açıklama |
+|----------|------|----------|
+| 🔋 Pil | Tehlikeli Atık | Özel atık kutularına atılmalı |
+| 🥤 Cam | Cam | Sonsuz kez geri dönüştürülebilir |
+| 🔧 Metal | Metal | Alüminyum ve çelik kutular |
+| 🍎 Organik | Organik | Kompost yapılabilir |
+| 📄 Kağıt/Karton | Kağıt | 5-7 kez geri dönüştürülebilir |
+| ♻️ Plastik | Plastik | PET, HDPE, PP plastikler |
+
+## 🚀 Kurulum
+
+### Gereksinimler
+
+- Node.js 18+
+- Python 3.9+
+- Android SDK (Android Studio)
+- JDK 17
+
+### Backend Kurulumu
 
 ```bash
+cd backend
+
+# Sanal ortam oluştur
+python -m venv venv
+
+# Sanal ortamı aktifleştir
+venv\Scripts\activate  # Windows
+source venv/bin/activate  # Mac/Linux
+
+# Bağımlılıkları yükle
+pip install -r requirements.txt
+```
+
+### Frontend Kurulumu
+
+```bash
+# Bağımlılıkları yükle
 npm install
 ```
 
-### 2. Setup Backend (AI Model)
+## 🎯 Kullanım
 
-**Option A - Automated (Windows):**
-```bash
-start-backend.bat
-```
+### 1. Backend'i Başlat
 
-**Option B - Manual:**
 ```bash
 cd backend
-python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
-copy ..\best.pt best.pt
 python main.py
 ```
 
-### 3. Configure IP Address
+Backend `http://0.0.0.0:8000` adresinde çalışacak.
 
-**Automated:**
+### 2. Frontend'i Başlat
+
 ```bash
-configure-ip.bat
+# Geliştirme modu
+npm start
+
+# Android cihazda çalıştır
+npx expo run:android
 ```
 
-**Manual:**
-Edit `src/services/objectDetection.ts`:
+### 3. IP Adresini Yapılandır
+
+`src/services/objectDetection.ts` dosyasında backend IP'nizi ayarlayın:
+
 ```typescript
 private modelUrl: string = 'http://YOUR_IP:8000/detect/base64';
 ```
 
-### 4. Run App
+## 📊 Model Detayları
 
-```bash
-npx expo run:android
+- **Model**: YOLOv8 Custom Trained
+- **Confidence Threshold**: 0.6 (%60)
+- **IOU Threshold**: 0.5
+- **Classes**: 6 (Battery, Glass, Metal, Organic, Paper_Cardboard, Plastic)
+- **Input**: RGB Image
+- **Output**: Bounding boxes, class labels, confidence scores
+
+## 🔗 API Endpoints
+
+### Health Check
+```
+GET /health
 ```
 
----
-
-## 📋 Prerequisites
-
-### Required
-
-1.  **Node.js**: Version 18 or higher
-2.  **Python**: 3.9+ (for backend)
-3.  **Android SDK**:
-    *   Install Android Studio
-    *   Android SDK Platform 35
-    *   Set `ANDROID_HOME` environment variable
-    *   Add `%ANDROID_HOME%\platform-tools` to PATH
-4.  **Java**: JDK 17 or 11
-
-### Optional
-- CUDA-enabled GPU (for faster inference)
-- Docker (for containerized backend)
-
----
-
-## 🏗️ Architecture
-
+### Object Detection (File Upload)
 ```
-┌─────────────────┐
-│  React Native   │  ← Frontend (Expo)
-│   (TypeScript)  │
-└────────┬────────┘
-         │ HTTP/JSON
-         ↓
-┌─────────────────┐
-│   FastAPI       │  ← Backend (Python)
-│   (Python)      │
-└────────┬────────┘
-         │
-         ↓
-┌─────────────────┐
-│   YOLOv8 Model  │  ← AI (PyTorch)
-│   (best.pt)     │
-└─────────────────┘
+POST /detect
+Content-Type: multipart/form-data
+
+file: image file
+confidence: float (optional, default: 0.6)
 ```
 
----
+### Object Detection (Base64)
+```
+POST /detect/base64
+Content-Type: application/json
 
-## 📂 Project Structure
+{
+  "image": "base64_string",
+  "confidence": 0.6
+}
+```
+
+### Response Format
+```json
+{
+  "success": true,
+  "detections": [
+    {
+      "class": "Plastic",
+      "confidence": 0.87,
+      "bbox": [0.128, 0.114, 0.126, 0.216]
+    }
+  ],
+  "metrics": {
+    "precision": 0.87,
+    "recall": 0.82,
+    "f1Score": 0.84,
+    "inferenceTime": 234
+  },
+  "num_detections": 3
+}
+```
+
+## 🏗️ Proje Yapısı
 
 ```
 recyclingapp/
 ├── app/                    # React Native screens
-│   ├── index.tsx          # Home screen
-│   ├── camera.tsx         # Camera screen
-│   └── result.tsx         # Detection results
-│
+│   ├── _layout.tsx
+│   ├── index.tsx
+│   ├── camera.tsx
+│   └── result.tsx
+├── backend/                # FastAPI backend
+│   ├── main.py            # Main API server
+│   ├── best.pt            # YOLOv8 model
+│   ├── requirements.txt
+│   └── venv/
 ├── src/
-│   ├── services/
-│   │   └── objectDetection.ts  # AI service
-│   └── store/
-│       └── useStore.ts         # State management
-│
-├── backend/
-│   ├── main.py            # FastAPI server
-│   ├── requirements.txt   # Python deps
-│   └── best.pt           # YOLOv8 model
-│
-├── start-backend.bat      # Backend launcher
-├── configure-ip.bat       # IP config helper
-└── MODEL_SETUP.md        # Detailed setup guide
+│   ├── components/        # React components
+│   ├── services/          # API services
+│   │   └── objectDetection.ts
+│   └── store/             # State management
+│       └── useStore.ts
+├── android/               # Android native
+└── package.json
 ```
+
+## 🛠️ Teknolojiler
+
+### Frontend
+- React Native
+- Expo
+- TypeScript
+- NativeWind (Tailwind CSS)
+- Zustand (State Management)
+- Expo Camera
+- Lucide Icons
+
+### Backend
+- Python 3.9+
+- FastAPI
+- Ultralytics YOLOv8
+- PyTorch
+- OpenCV
+- Pillow
+
+## 📈 Performans
+
+- **Inference Time**: ~200-300ms (CPU)
+- **Model Size**: ~6MB
+- **Precision**: 0.87
+- **Recall**: 0.82
+- **F1 Score**: 0.84
+
+## 🔧 Yapılandırma
+
+### Backend Ayarları (`backend/main.py`)
+
+```python
+MODEL_PATH = "best.pt"
+CONFIDENCE_THRESHOLD = 0.6  # %60 minimum güven
+IOU_THRESHOLD = 0.5
+```
+
+### Frontend Ayarları (`src/services/objectDetection.ts`)
+
+```typescript
+private modelUrl: string = 'http://YOUR_IP:8000/detect/base64';
+confidence: 0.6  // %60 minimum güven
+```
+
+## 📝 Lisans
+
+Bu proje eğitim amaçlı geliştirilmiştir.
+
+## 👨‍💻 Geliştirici
+
+Taha Emre
 
 ---
 
-## 🎯 Features
-
-- 📸 **Camera Integration** - Real-time photo capture
-- 🤖 **AI Detection** - YOLOv8 object detection
-- 🎨 **Visual Results** - Bounding boxes & labels
-- 📊 **Metrics** - Precision, Recall, F1 Score
-- 🗄️ **History** - Recent scan tracking
-- 🌐 **Multi-language** - Turkish UI
-- � **Backend API** - FastAPI with YOLO model
-
----
-
-## 🔄 Updating YOLO Model
-
-Want to use a different YOLO model? Super easy!
-
-### Quick Update (Automated)
-
-```bash
-npm run update-model path/to/your_new_model.pt
-```
-
-This will:
-- ✅ Backup old model
-- ✅ Convert to mobile format
-- ✅ Update class mappings
-- ✅ Give you a template for class info
-
-### Detailed Guide
-
-See [MODEL_UPDATE_GUIDE.md](MODEL_UPDATE_GUIDE.md) for:
-- Step-by-step instructions
-- Manual method
-- Troubleshooting
-- Best practices
-
----
-
-## 🔧 Development
-
-### Running on Android
-
-To generate the native Android project (if missing):
-
-```bash
-npx expo prebuild
-```
-
-To run the app:
-
-```bash
-npx expo run:android
-```
-
-### Running on Web
-
-```bash
-npx expo start --web
-```
-
-### Troubleshooting
-
-*   **SDK Location Not Found**: Ensure `ANDROID_HOME` is set correctly.
-*   **adb not found**: Ensure `platform-tools` is in your PATH.
-*   **INSTALL_FAILED_USER_RESTRICTED**: On Xiaomi/Redmi devices, enable **"Install via USB"** in Developer Options. You must have a SIM card inserted and be signed into your Mi Account.
-
-#### Automatic Environment Fix (Windows)
-
-Run the following command to check and automatically fix Android environment variables:
-
-```bash
-npm run check-android-env
-```
-
-#### Manual Environment Setup (Windows PowerShell)
-
-If the automatic script fails, run these commands manually in PowerShell (replace `<username>` with your actual username):
-
-```powershell
-# Set ANDROID_HOME (Adjust path if your SDK is elsewhere)
-[System.Environment]::SetEnvironmentVariable('ANDROID_HOME', "C:\Users\<username>\AppData\Local\Android\Sdk", 'User')
-
-# Add platform-tools to PATH
-$currentPath = [System.Environment]::GetEnvironmentVariable('PATH', 'User')
-$newPath = "$currentPath;C:\Users\<username>\AppData\Local\Android\Sdk\platform-tools"
-[System.Environment]::SetEnvironmentVariable('PATH', $newPath, 'User')
-```
-
-**Important:** You must close and reopen your terminal (or VS Code) after running these commands.
+**Not**: Model dosyası (`best.pt`) projeye dahildir ve kullanıma hazırdır.

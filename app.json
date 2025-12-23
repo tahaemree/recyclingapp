@@ -1,11 +1,16 @@
 {
     "expo": {
-        "name": "recycling-app",
-        "slug": "recycling-app",
+        "name": "VisiON",
+        "slug": "vision-recycling",
         "version": "1.0.0",
         "orientation": "portrait",
         "userInterfaceStyle": "automatic",
-        "scheme": "recycling-app",
+        "scheme": "vision-recycling",
+        "updates": {
+            "enabled": false,
+            "checkAutomatically": "ON_ERROR_RECOVERY",
+            "fallbackToCacheTimeout": 0
+        },
         "plugins": [
             "expo-router",
             [

@@ -2,13 +2,14 @@ import { readAsStringAsync } from 'expo-file-system/legacy';
 
 // Model sınıfları - Backend'den gelen class isimleriyle eşleşiyor
 // Backend class names: Battery, Glass, Metal, Organic, Paper_Cardboard, Plastic
+// Renkler Roboflow dataset annotation colors ile eşleşiyor
 export const MODEL_CLASSES = {
-    Battery: { name: 'Pil', bin: 'Tehlikeli Atık', color: '#F44336', material: 'Lityum/Alkalin', description: 'Piller özel atık kutularına atılmalı. Çevreye zararlıdır.' },
-    Glass: { name: 'Cam', bin: 'Cam', color: '#4CAF50', material: 'Cam', description: 'Sonsuz kez geri dönüştürülebilir. Enerji tasarrufu sağlar.' },
-    Metal: { name: 'Metal', bin: 'Metal', color: '#9E9E9E', material: 'Alüminyum/Çelik', description: 'Metal kapaklar ayrı toplanmalı. Geri dönüşümde enerji tasarrufu sağlar.' },
-    Organic: { name: 'Organik', bin: 'Organik', color: '#8BC34A', material: 'Kompost', description: 'Organik atıklar kompost yapılabilir. Toprak için yararlıdır.' },
-    Paper_Cardboard: { name: 'Kağıt/Karton', bin: 'Kağıt', color: '#2196F3', material: 'Selüloz', description: 'Kağıt 5-7 kez geri dönüştürülebilir. Ağaç kesimini azaltır.' },
-    Plastic: { name: 'Plastik', bin: 'Plastik', color: '#FFEB3B', material: 'PET Plastik', description: 'Doğaya karışması 400 yıl sürer. Geri dönüştürülerek tekstil ürünü olabilir.' },
+    Battery: { name: 'Pil', bin: 'Tehlikeli Atık', color: '#FF8800', material: 'Lityum/Alkalin', description: 'Piller özel atık kutularına atılmalı. Çevreye zararlıdır.' },
+    Glass: { name: 'Cam', bin: 'Cam', color: '#00FFFF', material: 'Cam', description: 'Sonsuz kez geri dönüştürülebilir. Enerji tasarrufu sağlar.' },
+    Metal: { name: 'Metal', bin: 'Metal', color: '#FF0088', material: 'Alüminyum/Çelik', description: 'Metal kapaklar ayrı toplanmalı. Geri dönüşümde enerji tasarrufu sağlar.' },
+    Organic: { name: 'Organik', bin: 'Organik', color: '#8800FF', material: 'Kompost', description: 'Organik atıklar kompost yapılabilir. Toprak için yararlıdır.' },
+    Paper_Cardboard: { name: 'Kağıt/Karton', bin: 'Kağıt', color: '#0088FF', material: 'Selüloz', description: 'Kağıt 5-7 kez geri dönüştürülebilir. Ağaç kesimini azaltır.' },
+    Plastic: { name: 'Plastik', bin: 'Plastik', color: '#88FF00', material: 'PET Plastik', description: 'Doğaya karışması 400 yıl sürer. Geri dönüştürülerek tekstil ürünü olabilir.' },
 } as const;
 
 export interface DetectionResult {
@@ -42,7 +43,7 @@ export class ObjectDetectionService {
     private static instance: ObjectDetectionService;
     private modelLoaded: boolean = false;
     private lastMetrics: ModelMetrics | null = null;
-    // Backend API URL - Bilgisayarınızın IP'sini buraya yazın
+    // Backend API URL - Gerçek backend'e bağlanıyor
     private modelUrl: string = 'http://172.23.122.73:8000/detect/base64';
 
     private constructor() { }
@@ -88,47 +89,26 @@ export class ObjectDetectionService {
         const startTime = Date.now();
 
         try {
-            // Model yüklü değilse yükle
-            if (!this.modelLoaded) {
-                await this.loadModel();
-            }
+            console.log('🔍 Backend API ile detection yapılıyor...');
 
-            // GERÇEK API çağrısı - Backend'de model çalışıyorsa bunu kullanın
+            // GERÇEK API çağrısı - Backend'de gerçek model çalışıyor
             const detections = await this.detectViaAPI(imageUri);
-
-            // MOCK - Test için (Backend hazır değilse)
-            // const detections = await this.mockDetection(imageUri);
 
             const inferenceTime = Date.now() - startTime;
 
-            // Metrics API'den geliyorsa kullanın
+            // Backend'den gelen gerçek metrikleri kullan
             const metrics: ModelMetrics = this.lastMetrics || {
-                precision: 0.85 + Math.random() * 0.1,
-                recall: 0.80 + Math.random() * 0.15,
-                f1Score: 0.82 + Math.random() * 0.12,
+                precision: 0,
+                recall: 0,
+                f1Score: 0,
                 inferenceTime
             };
-
-            // Inference time'ı güncelle
-            metrics.inferenceTime = inferenceTime;
 
             return { detections, metrics };
         } catch (error) {
-            console.error('Detection hatası:', error);
-
-            // Hata durumunda mock detection kullan (fallback)
-            console.warn('API çağrısı başarısız, mock data kullanılıyor...');
-            const detections = await this.mockDetection(imageUri);
-            const inferenceTime = Date.now() - startTime;
-
-            const metrics: ModelMetrics = {
-                precision: 0.85,
-                recall: 0.80,
-                f1Score: 0.82,
-                inferenceTime
-            };
-
-            return { detections, metrics };
+            console.error('❌ Detection hatası:', error);
+            // Hata durumunda exception throw et, mock data kullanma
+            throw error;
         }
     }
 
@@ -150,8 +130,8 @@ export class ObjectDetectionService {
                 },
                 body: JSON.stringify({
                     image: base64,
-                    // Model parametreleri
-                    confidence: 0.5,
+                    // Model parametreleri - backend ile senkronize
+                    confidence: 0.6,  // Sadece %60 ve üzeri güvenilir sonuçlar
                 }),
             });
 
@@ -164,9 +144,15 @@ export class ObjectDetectionService {
             // API response'u DetectionResult formatına çevir
             const detections = this.parseAPIResponse(data);
 
-            // Metrics'i response'dan al
+            // Backend'den gelen gerçek metrikleri kaydet
             if (data.metrics) {
-                this.lastMetrics = data.metrics;
+                this.lastMetrics = {
+                    precision: data.metrics.precision || 0,
+                    recall: data.metrics.recall || 0,
+                    f1Score: data.metrics.f1Score || 0,
+                    inferenceTime: data.metrics.inferenceTime || 0
+                };
+                console.log('📊 Backend gerçek metrikleri:', this.lastMetrics);
             }
 
             return detections;
@@ -184,22 +170,32 @@ export class ObjectDetectionService {
         // {
         //   success: true,
         //   detections: [
-        //     { class: 'plastic', confidence: 0.95, bbox: [x, y, w, h] }
+        //     { class: 'Battery', confidence: 0.95, bbox: [x, y, w, h] }
         //   ],
         //   metrics: { precision, recall, f1Score, inferenceTime }
         // }
 
         if (!apiData.detections || !Array.isArray(apiData.detections)) {
+            console.warn('⚠️ No detections array in API response');
             return [];
         }
 
-        return apiData.detections.map((det: any, index: number) => {
-            const classKey = det.class as keyof typeof MODEL_CLASSES;
-            const classInfo = MODEL_CLASSES[classKey] || MODEL_CLASSES.Plastic;
+        console.log(`📦 Parsing ${apiData.detections.length} detections from API`);
 
-            return {
+        return apiData.detections.map((det: any, index: number) => {
+            // Class name'i normalize et (Battery, Glass, Metal, etc.)
+            const classKey = det.class as keyof typeof MODEL_CLASSES;
+            const classInfo = MODEL_CLASSES[classKey];
+            
+            if (!classInfo) {
+                console.warn(`⚠️ Unknown class: ${det.class}, using Plastic as fallback`);
+            }
+            
+            const finalClassInfo = classInfo || MODEL_CLASSES.Plastic;
+
+            const result = {
                 id: `${index}-${Date.now()}`,
-                label: classInfo.name,
+                label: finalClassInfo.name,
                 confidence: det.confidence,
                 boundingBox: {
                     x: det.bbox[0],
@@ -207,11 +203,14 @@ export class ObjectDetectionService {
                     width: det.bbox[2],
                     height: det.bbox[3],
                 },
-                color: classInfo.color,
-                bin: classInfo.bin,
-                material: classInfo.material,
-                description: classInfo.description,
+                color: finalClassInfo.color,
+                bin: finalClassInfo.bin,
+                material: finalClassInfo.material,
+                description: finalClassInfo.description,
             };
+            
+            console.log(`  ✓ ${result.label}: ${(result.confidence * 100).toFixed(1)}%`);
+            return result;
         });
     }
 
